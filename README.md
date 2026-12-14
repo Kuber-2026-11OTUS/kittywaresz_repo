@@ -1,3 +1,4 @@
 # Репозиторий для выполнения домашних заданий курса "Инфраструктурная платформа на основе Kubernetes-2026-11" 
 
 - [01. Знакомство с решениями для запуска локального Kubernetes кластера, создание первого pod](./kubernetes-intro/README.md)
+- [02. Kubernetes controllers. ReplicaSet, Deployment, DaemonSet](./kubernetes-controllers/README.md)
