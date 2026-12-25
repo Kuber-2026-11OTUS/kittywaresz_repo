@@ -1,0 +1,111 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: homework
+data:
+  default.conf: |
+    server {
+        listen 0.0.0.0:8000;
+
+        location / {
+            root   /homework;
+            index  index.html;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site-app
+  namespace: homework
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: site
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: site
+    spec:
+      serviceAccountName: monitoring
+      containers:
+      - name: content-server
+        image: nginx:1.30.8
+        ports:
+        - name: http
+          containerPort: 8000
+        resources:
+          requests:
+            cpu: 0.25
+            memory: 64Mi
+          limits:
+            cpu: 0.25
+            memory: 64Mi
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+        - name: site-content
+          mountPath: /homework
+        - name: site-config
+          mountPath: /homework/conf
+        readinessProbe:
+          httpGet:
+            path: /index.html
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      initContainers:
+      - name: content-loader
+        image: busybox:1.38.0
+        command:
+        - wget
+        - "-O"
+        - "/init/index.html"
+        - https://otus.ru/
+        resources:
+          requests:
+            cpu: 0.25
+            memory: 64Mi
+          limits:
+            cpu: 0.25
+            memory: 64Mi
+        volumeMounts:
+        - name: site-content
+          mountPath: /init
+      - name: metrics-loader
+        image: busybox:1.38.0
+        command:
+        - bin/sh
+        - -ec
+        - |
+          wget \
+            --no-check-certificate \
+            --header "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" \
+            -O /init/metrics.html \
+            "https://${KUBERNETES_SERVICE_HOST}/metrics"
+        resources:
+          requests:
+            cpu: 0.25
+            memory: 64Mi
+          limits:
+            cpu: 0.25
+            memory: 64Mi
+        volumeMounts:
+        - name: site-content
+          mountPath: /init
+      volumes:
+      - name: nginx-config
+        configMap:
+          name: nginx-config
+      - name: site-content
+        persistentVolumeClaim:
+          claimName: site-app-storage
+      - name: site-config
+        configMap:
+          name: site-app-config
