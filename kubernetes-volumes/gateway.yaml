@@ -1,0 +1,17 @@
+# https://gateway-api.sigs.k8s.io/guides/getting-started/simple-gateway/
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: otus-gw
+  namespace: homework
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: web
+    protocol: HTTP
+    # чтобы traefic контроллер смог настроить этот гейтвей,
+    # порт должен быть таким же как значение аргумента --entryPoints.web.address у контейнера в traefik поде
+    port: 8000
+    allowedRoutes:
+      namespaces:
+        from: Same
