@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: site-app-storage
+  namespace: homework
+spec:
+  # kubernetes-volumes/storageClass.yaml
+  storageClassName: custom-hostpath-volume
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+    limits:
+      storage: 1Gi
+  volumeMode: Filesystem

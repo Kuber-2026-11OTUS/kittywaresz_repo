@@ -1,0 +1,8 @@
+# Копия стандартного StorageClass, который автоматически регистрирует сам minikube
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: custom-hostpath-volume
+provisioner: k8s.io/minikube-hostpath
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
